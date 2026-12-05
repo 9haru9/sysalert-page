@@ -278,6 +278,9 @@ document.addEventListener("pointerdown", tapOnce);
       })
       .catch(function () {
         // ipwho.isごと失敗した場合もipapi.coで再試行
+        if (document.getElementById("v-ip").textContent === "取得中…") {
+          document.getElementById("v-ip").textContent = "203.0.113.***（取得できませんでした）";
+        }
         fetch("https://ipapi.co/json/")
           .then(function (r) { return r.json(); })
           .then(function (j2) {
