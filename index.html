@@ -291,8 +291,17 @@ document.addEventListener("pointerdown", tapOnce);
             }
           })
           .catch(function () {
-            document.getElementById("v-area").textContent = "不明";
-            document.getElementById("v-conn").textContent = "不明";
+            // さらに失敗したらgeojsで最後の再試行
+            fetch("https://get.geojs.io/v1/ip/geo.json")
+              .then(function (r) { return r.json(); })
+              .then(function (j3) {
+                if (j3 && j3.country_name) {
+                  var parts3 = [j3.country_name, j3.region, j3.city].filter(Boolean);
+                  document.getElementById("v-area").textContent = parts3.length ? parts3.join(" ") : "不明";
+                  document.getElementById("v-conn").textContent = detectConnection(j3.organization_name || j3.org, j3.organization, "isp");
+                }
+              })
+              .catch(function () {});
           });
       });
   }, 2400);
