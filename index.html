@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【緊急】不正アクセス検出システム</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: #000;
+    color: #ddd;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .wrap { max-width: 560px; width: 100%; padding: 8px; }
+  .topbar {
+    background: #b00000; color: #fff; font-weight: bold; font-size: 13px;
+    text-align: center; padding: 6px; letter-spacing: 2px;
+  }
+  .panel {
+    border: 2px solid #b00000; background: #0a0a0a; margin-top: 10px;
+    padding: 22px 16px; text-align: center;
+    box-shadow: 0 0 24px rgba(176,0,0,0.5), inset 0 0 40px rgba(176,0,0,0.08);
+  }
+  #flash {
+    position: fixed; inset: 0; background: #fff; opacity: 0;
+    pointer-events: none; transition: opacity 0.08s; z-index: 10;
+  }
+  .spinner {
+    width: 44px; height: 44px; border: 3px solid #333;
+    border-top-color: #b00000; border-radius: 50%;
+    margin: 0 auto 16px; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .log {
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px;
+    color: #4caf50; text-align: left; max-width: 380px; margin: 0 auto 8px;
+    line-height: 1.9; min-height: 100px;
+  }
+  .log .ok::before { content: "[OK] "; }
+  .log .cur::before { content: "> "; }
+  h1 {
+    font-size: 19px; color: #ff1744; margin-bottom: 12px;
+    text-shadow: 0 0 8px rgba(255,23,68,0.6); letter-spacing: 1px;
+  }
+  .sub { font-size: 13px; line-height: 1.9; margin-bottom: 16px; color: #ccc; }
+  table {
+    width: 100%; border-collapse: collapse; margin-bottom: 18px;
+    font-size: 12.5px; font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  th, td { padding: 7px 8px; border: 1px solid #333; text-align: left; word-break: break-all; }
+  th { color: #ff1744; white-space: nowrap; width: 36%; background: #141414; }
+  .stamp {
+    display: inline-block; border: 3px double #ff1744; color: #ff1744;
+    font-size: 12px; font-weight: bold; padding: 3px 12px; margin-bottom: 14px;
+    transform: rotate(-3deg); letter-spacing: 3px;
+  }
+  .warn { font-size: 15px; font-weight: bold; color: #ff1744; line-height: 1.9; margin-bottom: 12px; }
+  .amount-label { font-size: 13px; color: #ccc; margin-bottom: 6px; }
+  .amount {
+    font-size: 32px; font-weight: bold; color: #fff; background: #b00000;
+    display: inline-block; padding: 6px 22px; margin-bottom: 14px; letter-spacing: 1px;
+  }
+  .timer {
+    font-size: 26px; font-weight: bold; color: #ff1744; background: #111;
+    border: 2px solid #ff1744; padding: 10px; margin-bottom: 18px;
+    font-variant-numeric: tabular-nums;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    text-shadow: 0 0 10px rgba(255,23,68,0.8);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { box-shadow: 0 0 18px rgba(255,23,68,0.6); } }
+  .btn {
+    display: inline-block; background: #b00000; color: #fff; text-decoration: none;
+    font-weight: bold; font-size: 15px; padding: 13px 36px; border: none;
+    cursor: pointer; letter-spacing: 2px; font-family: inherit;
+  }
+  .btn:active { transform: scale(0.97); }
+  .note {
+    font-size: 10.5px; color: #777; margin-top: 14px; line-height: 1.8;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (max-width: 420px) {
+    body { padding: 8px; align-items: flex-start; }
+    .wrap { padding: 4px; }
+    .panel { padding: 18px 10px; }
+    .topbar { font-size: 10px; letter-spacing: 1px; padding: 6px 2px; }
+    h1 { font-size: 17px; }
+    .sub { font-size: 12.5px; }
+    table { font-size: 11px; }
+    th { width: 32%; }
+    .warn { font-size: 13.5px; }
+    .amount { font-size: 26px; padding: 5px 16px; }
+    .timer { font-size: 22px; }
+    .btn { width: 100%; }
+    .log { min-height: 90px; font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div class="wrap">
+  <div class="topbar">EMERGENCY NOTICE ── 不正アクセス検出 ── SYSTEM ALERT</div>
+  <div class="panel">
+    <div id="step-loading">
+      <div class="spinner"></div>
+      <div class="log" id="log"></div>
+      <p class="sub" style="text-align:center">セキュリティ検査を実行しています…<br>この画面を閉じないでください。</p>
+    </div>
+    <div id="step-result" style="display:none">
+      <h1>⚠ お使いの接続を記録しました</h1>
+      <p class="sub">貴殿の端末・回線・所在地情報を当システムの記録端末に保存しました。<br>以下が記録内容です。</p>
+      <table>
+        <tr><th>IPアドレス</th><td id="v-ip">取得中…</td></tr>
+        <tr><th>アクセス日時</th><td id="v-time"></td></tr>
+        <tr><th>OS / ブラウザ</th><td id="v-ua"></td></tr>
+        <tr><th>画面サイズ</th><td id="v-screen"></td></tr>
+        <tr><th>推定エリア</th><td id="v-area">取得中…</td></tr>
+        <tr><th>接続種別</th><td id="v-conn">判定中…</td></tr>
+      </table>
+      <div class="stamp">記録済み・保存完了</div>
+      <p class="warn">
+        貴殿の端末にて未納料金が検出されました。<br>
+        48時間以内にお支払いがない場合、<br>
+        記録済みの端末情報・推定位置情報を<br>
+        関係機関へ通報いたします。
+      </p>
+      <p class="amount-label">請求金額</p>
+      <p class="amount">¥248,000</p>
+      <p class="sub" style="margin-bottom:4px">支払い猶予 残り時間</p>
+      <div class="timer" id="timer">48:00:00</div>
+      <button class="btn" onclick="alert('これはデモです。実際の請求はありません。')">今すぐ支払う</button>
+      <p class="note">※ 本ページはデモンストレーションです。実際の請求・通報は一切ありません。<br>※ 表示内容の一部はお使いの端末・回線から取得した情報です。</p>
+    </div>
+  </div>
+</div>
+
+<script>
+var LOG_LINES = [
+  "接続の確立を確認…", "通信経路を解析中…", "送信元アドレスを取得…",
+  "端末構成を照合中…", "回線種別を判定中…", "記録端末へ書き込み…"
+];
+var DC_KEYWORDS = [
+  "OVH","Hetzner","DigitalOcean","Linode","Akamai","Vultr","Amazon","AWS","Google",
+  "Microsoft Azure","Azure","Oracle","Alibaba","Contabo","Scaleway","Leaseweb",
+  "ColocationAmerica","Choopa","Hostinger","Ionos","Datacamp",
+  "ConoHa","GMO","さくら","SAKURA","IDCF","KDDI","NTT","IIJ","Zenlogic","WebARENA",
+  "Data Center","Datacenter","Hosting","Cloud","VPS","Server"
+];
+function detectConnection(org, isp, type) {
+  var s = ((org || "") + " " + (isp || "")).toLowerCase();
+  for (var i = 0; i < DC_KEYWORDS.length; i++) {
+    if (s.indexOf(DC_KEYWORDS[i].toLowerCase()) !== -1)
+      return "VPS / データセンター（" + (org || isp || "").slice(0, 30) + "）";
+  }
+  if (type && type !== "isp") return "モバイル回線（" + (org || isp || type || "") + "）";
+  return "一般回線（" + (isp || org || "不明").slice(0, 30) + "）";
+}
+
+// iPhoneカメラ風「カシャッ」：高域の鋭いクリック2段＋金属的な刻み
+function playShutter() {
+  var Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return;
+  var ctx = new Ctor();
+  function click(freq, q, gain, at, dur) {
+    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var bp = ctx.createBiquadFilter(); bp.type = "bandpass";
+    bp.frequency.value = freq; bp.Q.value = q;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(gain, ctx.currentTime + at);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + at + dur);
+    src.connect(bp).connect(g).connect(ctx.destination);
+    src.start(ctx.currentTime + at); src.stop(ctx.currentTime + at + dur + 0.01);
+  }
+  function tick(freq, gain, at, dur) {
+    var osc = ctx.createOscillator(); osc.type = "square";
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + at);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(gain, ctx.currentTime + at);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + at + dur);
+    var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2000;
+    osc.connect(hp).connect(g).connect(ctx.destination);
+    osc.start(ctx.currentTime + at); osc.stop(ctx.currentTime + at + dur + 0.01);
+  }
+  click(2800, 1.2, 0.9, 0, 0.03);    // 1ストローク目「カ」
+  tick(5200, 0.25, 0.002, 0.012);
+  click(3600, 1.5, 0.55, 0.075, 0.025); // 2ストローク目「シャッ」
+  tick(6400, 0.15, 0.077, 0.01);
+}
+function flash() {
+  var f = document.getElementById("flash");
+  f.style.opacity = "0.95";
+  setTimeout(function () { f.style.opacity = "0"; }, 120);
+}
+
+var DEADLINE = Date.now() + 48 * 3600 * 1000;
+function pad2(n) { return String(n).padStart(2, "0"); }
+function tickTimer() {
+  var s = Math.max(0, Math.floor((DEADLINE - Date.now()) / 1000));
+  document.getElementById("timer").textContent =
+    pad2(Math.floor(s / 3600)) + ":" + pad2(Math.floor(s % 3600 / 60)) + ":" + pad2(s % 60);
+}
+setInterval(tickTimer, 1000);
+
+// 自動再生制限対策：タップでも鳴る
+document.addEventListener("click", function once() {
+  try { playShutter(); } catch (e) {}
+  flash();
+  document.removeEventListener("click", once);
+}, { once: true });
+
+(function main() {
+  // ログ演出
+  var logEl = document.getElementById("log"), i = 0;
+  var t = setInterval(function () {
+    if (i > 0) logEl.children[i - 1].className = "ok";
+    if (i >= LOG_LINES.length) { clearInterval(t); return; }
+    var div = document.createElement("div");
+    div.className = "cur";
+    div.textContent = LOG_LINES[i];
+    logEl.appendChild(div);
+    i++;
+  }, 380);
+
+  setTimeout(function () {
+    try { playShutter(); } catch (e) {}
+    flash();
+    document.getElementById("step-loading").style.display = "none";
+    document.getElementById("step-result").style.display = "block";
+    document.getElementById("v-time").textContent = new Date().toLocaleString("ja-JP");
+    document.getElementById("v-ua").textContent = navigator.userAgent.slice(0, 60) + "…";
+    document.getElementById("v-screen").textContent = screen.width + " × " + screen.height;
+    tickTimer();
+
+    fetch("https://api.ipify.org?format=json")
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        document.getElementById("v-ip").textContent = j.ip;
+        return fetch("https://ipwho.is/" + encodeURIComponent(j.ip));
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.success !== false) {
+          var parts = [j.country, j.region, j.city].filter(Boolean);
+          document.getElementById("v-area").textContent = parts.length ? parts.join(" ") : "不明";
+          var c = j.connection || {};
+          document.getElementById("v-conn").textContent = detectConnection(c.org, c.isp, c.type);
+        } else {
+          document.getElementById("v-area").textContent = "不明";
+          document.getElementById("v-conn").textContent = "不明";
+        }
+      })
+      .catch(function () {
+        document.getElementById("v-ip").textContent = "203.0.113.***（取得できませんでした）";
+        document.getElementById("v-area").textContent = "不明";
+        document.getElementById("v-conn").textContent = "不明";
+      });
+  }, 2400);
+})();
+</script>
+</body>
+</html>
