@@ -247,62 +247,59 @@ document.addEventListener("pointerdown", tapOnce);
     document.getElementById("v-screen").textContent = screen.width + " × " + screen.height;
     tickTimer();
 
-    fetch("https://api.ipify.org?format=json")
-      .then(function (r) { return r.json(); })
+    // IP取得＋位置情報（ipifyは使わない。位置情報APIがIPも返す）
+    // 3段フォールバック：ipwho.is → ipapi.co → geojs（いずれもIPv6対応）
+    function applyWho(j) {
+      document.getElementById("v-ip").textContent = j.ip || "不明";
+      var parts = [j.country, j.region, j.city].filter(Boolean);
+      document.getElementById("v-area").textContent = parts.length ? parts.join(" ") : "不明";
+      var c = j.connection || {};
+      document.getElementById("v-conn").textContent = detectConnection(c.org, c.isp, c.type);
+    }
+    function applyApiCo(j) {
+      document.getElementById("v-ip").textContent = j.ip || "不明";
+      var parts2 = [j.country_name, j.region, j.city].filter(Boolean);
+      document.getElementById("v-area").textContent = parts2.length ? parts2.join(" ") : "不明";
+      document.getElementById("v-conn").textContent = detectConnection(j2_org(j), j2_org(j), j.connection_type);
+    }
+    function j2_org(j) { return j.asn_organization || j.org; }
+    function applyGeojs(j) {
+      document.getElementById("v-ip").textContent = j.ip || "不明";
+      var parts3 = [j.country_name, j.region, j.city].filter(Boolean);
+      document.getElementById("v-area").textContent = parts3.length ? parts3.join(" ") : "不明";
+      document.getElementById("v-conn").textContent = detectConnection(j3_org(j), j3_org(j), "isp");
+    }
+    function j3_org(j) { return j.organization_name || j.organization || j.org; }
+    function setUnknown() {
+      document.getElementById("v-ip").textContent = "不明（取得できませんでした）";
+      document.getElementById("v-area").textContent = "不明";
+      document.getElementById("v-conn").textContent = "不明";
+    }
+    function fetchJSON(url) {
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      });
+    }
+    fetchJSON("https://ipwho.is/")
       .then(function (j) {
-        document.getElementById("v-ip").textContent = j.ip;
-        return fetch("https://ipwho.is/" + encodeURIComponent(j.ip));
-      })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (j.success !== false) {
-          var parts = [j.country, j.region, j.city].filter(Boolean);
-          document.getElementById("v-area").textContent = parts.length ? parts.join(" ") : "不明";
-          var c = j.connection || {};
-          document.getElementById("v-conn").textContent = detectConnection(c.org, c.isp, c.type);
-        } else {
-          // ipwho.isが失敗したらipapi.coで再取得
-          return fetch("https://ipapi.co/json/")
-            .then(function (r) { return r.json(); })
-            .then(function (j2) {
-              if (j2 && !j2.error) {
-                var parts2 = [j2.country_name, j2.region, j2.city].filter(Boolean);
-                document.getElementById("v-area").textContent = parts2.length ? parts2.join(" ") : "不明";
-                document.getElementById("v-conn").textContent = detectConnection(j2.org, j2.asn_organization || j2.org, j2.connection_type);
-              } else {
-                document.getElementById("v-area").textContent = "不明";
-                document.getElementById("v-conn").textContent = "不明";
-              }
-            });
-        }
+        if (j && j.success !== false && j.ip) { applyWho(j); return; }
+        throw new Error("who failed");
       })
       .catch(function () {
-        // ipwho.isごと失敗した場合もipapi.coで再試行
-        if (document.getElementById("v-ip").textContent === "取得中…") {
-          document.getElementById("v-ip").textContent = "203.0.113.***（取得できませんでした）";
-        }
-        fetch("https://ipapi.co/json/")
-          .then(function (r) { return r.json(); })
-          .then(function (j2) {
-            if (j2 && !j2.error) {
-              var parts2 = [j2.country_name, j2.region, j2.city].filter(Boolean);
-              document.getElementById("v-area").textContent = parts2.length ? parts2.join(" ") : "不明";
-              document.getElementById("v-conn").textContent = detectConnection(j2.org, j2.asn_organization || j2.org, j2.connection_type);
-            }
-          })
-          .catch(function () {
-            // さらに失敗したらgeojsで最後の再試行
-            fetch("https://get.geojs.io/v1/ip/geo.json")
-              .then(function (r) { return r.json(); })
-              .then(function (j3) {
-                if (j3 && j3.country_name) {
-                  var parts3 = [j3.country_name, j3.region, j3.city].filter(Boolean);
-                  document.getElementById("v-area").textContent = parts3.length ? parts3.join(" ") : "不明";
-                  document.getElementById("v-conn").textContent = detectConnection(j3.organization_name || j3.org, j3.organization, "isp");
-                }
-              })
-              .catch(function () {});
-          });
+        return fetchJSON("https://ipapi.co/json/").then(function (j) {
+          if (j && !j.error && j.ip) { applyApiCo(j); return; }
+          throw new Error("apico failed");
+        });
+      })
+      .catch(function () {
+        return fetchJSON("https://get.geojs.io/v1/ip/geo.json").then(function (j) {
+          if (j && j.ip) { applyGeojs(j); return; }
+          throw new Error("geojs failed");
+        });
+      })
+      .catch(function () {
+        setUnknown();
       });
   }, 2400);
 })();
