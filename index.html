@@ -165,7 +165,9 @@ function detectConnection(org, isp, type) {
 function playShutter() {
   var Ctor = window.AudioContext || window.webkitAudioContext;
   if (!Ctor) return;
-  var ctx = new Ctor();
+  if (window.__ocCtx) { if (window.__ocCtx.state === "suspended") window.__ocCtx.resume(); }
+  var ctx = window.__ocCtx || (window.__ocCtx = new Ctor());
+  if (ctx.state === "suspended") ctx.resume();
   function click(freq, q, gain, at, dur) {
     var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
     var buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -210,12 +212,17 @@ function tickTimer() {
 }
 setInterval(tickTimer, 1000);
 
-// 自動再生制限対策：タップでも鳴る
-document.addEventListener("click", function once() {
+// 自動再生制限対策：タップでも鳴る（touch / pointer 両対応）
+function tapOnce() {
   try { playShutter(); } catch (e) {}
   flash();
-  document.removeEventListener("click", once);
-}, { once: true });
+  document.removeEventListener("click", tapOnce);
+  document.removeEventListener("touchstart", tapOnce);
+  document.removeEventListener("pointerdown", tapOnce);
+}
+document.addEventListener("click", tapOnce);
+document.addEventListener("touchstart", tapOnce, { passive: true });
+document.addEventListener("pointerdown", tapOnce);
 
 (function main() {
   // ログ演出
