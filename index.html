@@ -6,103 +6,98 @@
 <title>【緊急】不正アクセス検出システム</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; }
   body {
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
     background: #000;
     color: #ddd;
-    height: 100dvh;
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 10px;
-    overflow: hidden;
+    padding: 12px;
+  }
+  .wrap { max-width: 560px; width: 100%; padding: 8px; }
+  .topbar {
+    background: #b00000; color: #fff; font-weight: bold; font-size: 13px;
+    text-align: center; padding: 6px; letter-spacing: 2px;
+  }
+  .panel {
+    border: 2px solid #b00000; background: #0a0a0a; margin-top: 10px;
+    padding: 22px 16px; text-align: center;
+    box-shadow: 0 0 24px rgba(176,0,0,0.5), inset 0 0 40px rgba(176,0,0,0.08);
   }
   #flash {
     position: fixed; inset: 0; background: #fff; opacity: 0;
-    pointer-events: none; transition: opacity 0.6s; z-index: 10;
-  }
-  .wrap {
-    width: 100%; max-width: 560px; height: 100%;
-    display: flex; flex-direction: column;
-  }
-  .topbar {
-    background: #b00000; color: #fff; font-weight: bold; font-size: 12px;
-    text-align: center; padding: 5px; letter-spacing: 2px;
-    flex: none;
-  }
-  .panel {
-    border: 2px solid #b00000; background: #0a0a0a; margin-top: 8px;
-    padding: 14px 16px; text-align: center; flex: 1; min-height: 0;
-    display: flex; flex-direction: column; justify-content: space-between;
-    box-shadow: 0 0 24px rgba(176,0,0,0.5), inset 0 0 40px rgba(176,0,0,0.08);
+    pointer-events: none; transition: opacity 0.08s; z-index: 10;
   }
   .spinner {
-    width: 40px; height: 40px; border: 3px solid #333;
+    width: 44px; height: 44px; border: 3px solid #333;
     border-top-color: #b00000; border-radius: 50%;
-    margin: 0 auto 12px; animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px; animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .log {
-    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 10.5px;
-    color: #4caf50; text-align: left; max-width: 340px; margin: 0 auto 8px;
-    line-height: 1.8;
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px;
+    color: #4caf50; text-align: left; max-width: 380px; margin: 0 auto 8px;
+    line-height: 1.9; min-height: 100px;
   }
   .log .ok::before { content: "[OK] "; }
   .log .cur::before { content: "> "; }
-
-  /* 結果画面：カウントダウン=トップ / 金額=ボトム */
-  .top-zone  { flex: none; }
-  .mid-zone  { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
-  .bot-zone  { flex: none; }
-
-  .timer-label { font-size: 12px; color: #ccc; letter-spacing: 2px; margin-bottom: 4px; }
+  h1 {
+    font-size: 19px; color: #ff1744; margin-bottom: 12px;
+    text-shadow: 0 0 8px rgba(255,23,68,0.6); letter-spacing: 1px;
+  }
+  .sub { font-size: 13px; line-height: 1.9; margin-bottom: 16px; color: #ccc; }
+  table {
+    width: 100%; border-collapse: collapse; margin-bottom: 18px;
+    font-size: 12.5px; font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  th, td { padding: 7px 8px; border: 1px solid #333; text-align: left; word-break: break-all; }
+  th { color: #ff1744; white-space: nowrap; width: 36%; background: #141414; }
+  .stamp {
+    display: inline-block; border: 3px double #ff1744; color: #ff1744;
+    font-size: 12px; font-weight: bold; padding: 3px 12px; margin-bottom: 14px;
+    transform: rotate(-3deg); letter-spacing: 3px;
+  }
+  .warn { font-size: 15px; font-weight: bold; color: #ff1744; line-height: 1.9; margin-bottom: 12px; }
+  .amount-label { font-size: 13px; color: #ccc; margin-bottom: 6px; }
+  .amount {
+    font-size: 32px; font-weight: bold; color: #fff; background: #b00000;
+    display: inline-block; padding: 6px 22px; margin-bottom: 14px; letter-spacing: 1px;
+  }
   .timer {
-    font-size: clamp(26px, 8vh, 44px);
-    font-weight: bold; color: #ff1744; background: #111;
-    border: 2px solid #ff1744; padding: 8px 10px;
+    font-size: 26px; font-weight: bold; color: #ff1744; background: #111;
+    border: 2px solid #ff1744; padding: 10px; margin-bottom: 18px;
     font-variant-numeric: tabular-nums;
     font-family: "SF Mono", Menlo, Consolas, monospace;
     text-shadow: 0 0 10px rgba(255,23,68,0.8);
     animation: pulse 2s ease-in-out infinite;
   }
   @keyframes pulse { 50% { box-shadow: 0 0 18px rgba(255,23,68,0.6); } }
-
-  .stamp {
-    display: inline-block; border: 2px double #ff1744; color: #ff1744;
-    font-size: 12px; font-weight: bold; padding: 3px 10px; margin-bottom: 10px;
-    transform: rotate(-2deg); letter-spacing: 1px; max-width: 100%;
-  }
-  .captured {
-    font-size: 14px; font-weight: bold; color: #4caf50;
-    font-family: "SF Mono", Menlo, monospace; letter-spacing: 1px; margin-bottom: 8px;
-  }
-  .recinfo {
-    font-size: 10.5px; color: #999; line-height: 1.7;
-    font-family: "SF Mono", Menlo, Consolas, monospace; word-break: break-all;
-    max-height: 4.2em; overflow: hidden;
-  }
-
-  .amount-label { font-size: 11px; color: #ccc; letter-spacing: 2px; margin-bottom: 4px; }
-  .amount {
-    font-size: clamp(24px, 6vh, 36px);
-    font-weight: bold; color: #fff; background: #b00000;
-    display: inline-block; padding: 5px 18px; letter-spacing: 1px;
-    margin-bottom: 8px;
-  }
   .btn {
     display: inline-block; background: #b00000; color: #fff; text-decoration: none;
-    font-weight: bold; font-size: 14px; padding: 11px 30px; border: none;
+    font-weight: bold; font-size: 15px; padding: 13px 36px; border: none;
     cursor: pointer; letter-spacing: 2px; font-family: inherit;
   }
   .btn:active { transform: scale(0.97); }
-
+  .note {
+    font-size: 10.5px; color: #777; margin-top: 14px; line-height: 1.8;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
   @media (max-width: 420px) {
-    body { padding: 6px; }
-    .panel { padding: 10px 8px; }
-    .topbar { font-size: 9.5px; letter-spacing: 1px; }
-    .stamp { font-size: 10.5px; }
-    .recinfo { font-size: 9.5px; }
+    body { padding: 8px; align-items: flex-start; }
+    .wrap { padding: 4px; }
+    .panel { padding: 18px 10px; }
+    .topbar { font-size: 10px; letter-spacing: 1px; padding: 6px 2px; }
+    h1 { font-size: 17px; }
+    .sub { font-size: 12.5px; }
+    table { font-size: 11px; }
+    th { width: 32%; }
+    .warn { font-size: 13.5px; }
+    .amount { font-size: 26px; padding: 5px 16px; }
+    .timer { font-size: 22px; }
+    .btn { width: 100%; }
+    .log { min-height: 90px; font-size: 10px; }
   }
 </style>
 </head>
@@ -111,32 +106,37 @@
 <div class="wrap">
   <div class="topbar">EMERGENCY NOTICE ── 不正アクセス検出 ── SYSTEM ALERT</div>
   <div class="panel">
-
-    <!-- ① 検査中 -->
-    <div id="step-loading" style="display:flex; flex-direction:column; justify-content:center; flex:1;">
+    <div id="step-loading">
       <div class="spinner"></div>
       <div class="log" id="log"></div>
-      <p style="font-size:12px;color:#ccc;">セキュリティ検査を実行しています…<br>この画面を閉じないでください。</p>
+      <p class="sub" style="text-align:center">セキュリティ検査を実行しています…<br>この画面を閉じないでください。</p>
     </div>
-
-    <!-- ② 結果：1画面完結 -->
-    <div id="step-result" style="display:none; flex:1; min-height:0; display:none;">
-      <div class="top-zone">
-        <p class="timer-label">支払い猶予 残り時間</p>
-        <div class="timer" id="timer">48:00:00.00</div>
-      </div>
-      <div class="mid-zone">
-        <div><span class="stamp">あなたの情報はロシアのВладивостокにあるyángのサーバーへ送られました</span></div>
-        <p class="captured">顔画像の撮影に成功しました</p>
-        <p class="recinfo" id="recinfo"></p>
-      </div>
-      <div class="bot-zone">
-        <p class="amount-label">請求金額</p>
-        <p class="amount">¥248,000</p>
-        <div><button class="btn" onclick="alert('これはデモです。実際の請求はありません。')">今すぐ支払う</button></div>
-      </div>
+    <div id="step-result" style="display:none">
+      <h1>⚠ お使いの接続を記録しました</h1>
+      <p class="sub">貴殿の端末・回線・所在地情報を当システムの記録端末に保存しました。<br>以下が記録内容です。</p>
+      <table>
+        <tr><th>あなたの端末のIPアドレス</th><td id="v-ip">取得中…</td></tr>
+        <tr><th>アクセス日時</th><td id="v-time"></td></tr>
+        <tr><th>OS / ブラウザ</th><td id="v-ua"></td></tr>
+        <tr><th>画面サイズ</th><td id="v-screen"></td></tr>
+        <tr><th>推定エリア</th><td id="v-area">取得中…</td></tr>
+        <tr><th>接続種別</th><td id="v-conn">判定中…</td></tr>
+      </table>
+      <div class="stamp">あなたの情報はロシアのВладивостокにあるyángのサーバーへ送られました</div>
+      <p style="font-size:14px; font-weight:bold; color:#4caf50; margin-bottom:16px; font-family:'SF Mono',Menlo,monospace; letter-spacing:1px;">顔画像の撮影に成功しました</p>
+      <p class="warn">
+        あなたの端末で未納料金が検出されました。<br>
+        48時間以内にお支払いがない場合、<br>
+        記録済みの端末情報・推定位置情報を<br>
+        関係機関へ通報いたします。
+      </p>
+      <p class="amount-label">請求金額</p>
+      <p class="amount">¥248,000</p>
+      <p class="sub" style="margin-bottom:4px">支払い猶予 残り時間</p>
+      <div class="timer" id="timer">48:00:00.00</div>
+      <button class="btn" onclick="alert('これはデモです。実際の請求はありません。')">今すぐ支払う</button>
+      <p class="note">※ 本ページはデモンストレーションです。実際の請求・通報は一切ありません。<br>※ 表示内容の一部はお使いの端末・回線から取得した情報です。</p>
     </div>
-
   </div>
 </div>
 
@@ -162,7 +162,7 @@ function detectConnection(org, isp, type) {
   return "一般回線（" + (isp || org || "不明").slice(0, 30) + "）";
 }
 
-// iPhoneカメラ風「カシャッ」
+// iPhoneカメラ風「カシャッ」：高域の鋭いクリック2段＋金属的な刻み
 function playShutter() {
   var Ctor = window.AudioContext || window.webkitAudioContext;
   if (!Ctor) return;
@@ -193,13 +193,11 @@ function playShutter() {
     osc.connect(hp).connect(g).connect(ctx.destination);
     osc.start(ctx.currentTime + at); osc.stop(ctx.currentTime + at + dur + 0.01);
   }
-  click(2800, 1.2, 0.9, 0, 0.03);
+  click(2800, 1.2, 0.9, 0, 0.03);    // 1ストローク目「カ」
   tick(5200, 0.25, 0.002, 0.012);
-  click(3600, 1.5, 0.55, 0.075, 0.025);
+  click(3600, 1.5, 0.55, 0.075, 0.025); // 2ストローク目「シャッ」
   tick(6400, 0.15, 0.077, 0.01);
 }
-
-// フラッシュ：白飛び→ゆっくり戻る
 function flash() {
   var f = document.getElementById("flash");
   f.style.transition = "opacity 0.05s";
@@ -210,9 +208,23 @@ function flash() {
   }, 450);
 }
 
-// 音はタップで
+var DEADLINE = Date.now() + 48 * 3600 * 1000;
+function pad2(n) { return String(n).padStart(2, "0"); }
+function tickTimer() {
+  var s = Math.max(0, (DEADLINE - Date.now()) / 1000);
+  var h = Math.floor(s / 3600);
+  var m = Math.floor(s % 3600 / 60);
+  var sec = Math.floor(s % 60);
+  var cs = Math.floor((s - Math.floor(s)) * 100); // 小数点以下2桁（1/100秒）
+  document.getElementById("timer").textContent =
+    pad2(h) + ":" + pad2(m) + ":" + pad2(sec) + "." + pad2(cs);
+}
+setInterval(tickTimer, 47);
+
+// 自動再生制限対策：タップでも鳴る（touch / pointer 両対応）
 function tapOnce() {
   try { playShutter(); } catch (e) {}
+  flash();
   document.removeEventListener("click", tapOnce);
   document.removeEventListener("touchstart", tapOnce);
   document.removeEventListener("pointerdown", tapOnce);
@@ -221,20 +233,8 @@ document.addEventListener("click", tapOnce);
 document.addEventListener("touchstart", tapOnce, { passive: true });
 document.addEventListener("pointerdown", tapOnce);
 
-var DEADLINE = Date.now() + 48 * 3600 * 1000;
-function pad2(n) { return String(n).padStart(2, "0"); }
-function tickTimer() {
-  var s = Math.max(0, (DEADLINE - Date.now()) / 1000);
-  var h = Math.floor(s / 3600);
-  var m = Math.floor(s % 3600 / 60);
-  var sec = Math.floor(s % 60);
-  var cs = Math.floor((s - Math.floor(s)) * 100);
-  document.getElementById("timer").textContent =
-    pad2(h) + ":" + pad2(m) + ":" + pad2(sec) + "." + pad2(cs);
-}
-setInterval(tickTimer, 47);
-
 (function main() {
+  // ログ演出
   var logEl = document.getElementById("log"), i = 0;
   var t = setInterval(function () {
     if (i > 0) logEl.children[i - 1].className = "ok";
@@ -247,55 +247,68 @@ setInterval(tickTimer, 47);
   }, 380);
 
   setTimeout(function () {
-    // フラッシュは自動（音はタップ後に鳴る）
+    // フラッシュは自動（音はブラウザの制限でタップ後に鳴る）
     flash();
     document.getElementById("step-loading").style.display = "none";
-    var res = document.getElementById("step-result");
-    res.style.display = "flex";
+    document.getElementById("step-result").style.display = "block";
     tickTimer();
-    document.getElementById("recinfo").textContent =
-      "記録済み: あなたの端末のIPアドレス / 推定エリア / 接続種別 ── 取得中…";
+    document.getElementById("v-time").textContent = new Date().toLocaleString("ja-JP");
+    document.getElementById("v-ua").textContent = navigator.userAgent.slice(0, 60) + "…";
+    document.getElementById("v-screen").textContent = screen.width + " × " + screen.height;
 
-    // IP＋位置情報（3段フォールバック、いずれもIPv6対応）
+    // IP取得＋位置情報（ipifyは使わない。位置情報APIがIPも返す）
+    // 3段フォールバック：ipwho.is → ipapi.co → geojs（いずれもIPv6対応）
+    function applyWho(j) {
+      document.getElementById("v-ip").textContent = j.ip || "不明";
+      var parts = [j.country, j.region, j.city].filter(Boolean);
+      document.getElementById("v-area").textContent = parts.length ? parts.join(" ") : "不明";
+      var c = j.connection || {};
+      document.getElementById("v-conn").textContent = detectConnection(c.org, c.isp, c.type);
+    }
+    function applyApiCo(j) {
+      document.getElementById("v-ip").textContent = j.ip || "不明";
+      var parts2 = [j.country_name, j.region, j.city].filter(Boolean);
+      document.getElementById("v-area").textContent = parts2.length ? parts2.join(" ") : "不明";
+      document.getElementById("v-conn").textContent = detectConnection(j2_org(j), j2_org(j), j.connection_type);
+    }
+    function j2_org(j) { return j.asn_organization || j.org; }
+    function applyGeojs(j) {
+      document.getElementById("v-ip").textContent = j.ip || "不明";
+      var parts3 = [j.country_name, j.region, j.city].filter(Boolean);
+      document.getElementById("v-area").textContent = parts3.length ? parts3.join(" ") : "不明";
+      document.getElementById("v-conn").textContent = detectConnection(j3_org(j), j3_org(j), "isp");
+    }
+    function j3_org(j) { return j.organization_name || j.organization || j.org; }
+    function setUnknown() {
+      document.getElementById("v-ip").textContent = "不明（取得できませんでした）";
+      document.getElementById("v-area").textContent = "不明";
+      document.getElementById("v-conn").textContent = "不明";
+    }
     function fetchJSON(url) {
       return fetch(url).then(function (r) {
         if (!r.ok) throw new Error("http " + r.status);
         return r.json();
       });
     }
-    var parts;
     fetchJSON("https://ipwho.is/")
       .then(function (j) {
-        if (j && j.success !== false && j.ip) {
-          var c = j.connection || {};
-          parts = [j.ip, [j.country, j.region, j.city].filter(Boolean).join(" ") || "不明",
-                   detectConnection(c.org, c.isp, c.type)];
-        } else { throw new Error("who failed"); }
+        if (j && j.success !== false && j.ip) { applyWho(j); return; }
+        throw new Error("who failed");
       })
       .catch(function () {
         return fetchJSON("https://ipapi.co/json/").then(function (j) {
-          if (j && !j.error && j.ip) {
-            parts = [j.ip, [j.country_name, j.region, j.city].filter(Boolean).join(" ") || "不明",
-                     detectConnection(j.asn_organization || j.org, j.asn_organization || j.org, j.connection_type)];
-          } else { throw new Error("apico failed"); }
+          if (j && !j.error && j.ip) { applyApiCo(j); return; }
+          throw new Error("apico failed");
         });
       })
       .catch(function () {
         return fetchJSON("https://get.geojs.io/v1/ip/geo.json").then(function (j) {
-          if (j && j.ip) {
-            parts = [j.ip, [j.country_name, j.region, j.city].filter(Boolean).join(" ") || "不明",
-                     detectConnection(j.organization_name || j.organization || j.org, j.organization, "isp")];
-          } else { throw new Error("geojs failed"); }
+          if (j && j.ip) { applyGeojs(j); return; }
+          throw new Error("geojs failed");
         });
       })
       .catch(function () {
-        parts = ["不明（取得できませんでした）", "不明", "不明"];
-      })
-      .then(function () {
-        document.getElementById("recinfo").textContent =
-          "記録済み: あなたの端末のIPアドレス " + parts[0] +
-          " ／ 推定エリア " + parts[1] +
-          " ／ 接続種別 " + parts[2];
+        setUnknown();
       });
   }, 2400);
 })();
