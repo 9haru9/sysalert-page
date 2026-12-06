@@ -143,7 +143,7 @@
       <p class="amount-label">請求金額</p>
       <p class="amount">¥248,000</p>
       <p class="sub" style="margin-bottom:4px">支払い猶予 残り時間</p>
-      <div class="timer" id="timer">48:00:00</div>
+      <div class="timer" id="timer">48:00:00.00</div>
       <button class="btn" onclick="alert('これはデモです。実際の請求はありません。')">今すぐ支払う</button>
       <p class="note">※ 本ページはデモンストレーションです。実際の請求・通報は一切ありません。<br>※ 表示内容の一部はお使いの端末・回線から取得した情報です。</p>
     </div>
@@ -217,11 +217,15 @@ function flash() {
 var DEADLINE = Date.now() + 48 * 3600 * 1000;
 function pad2(n) { return String(n).padStart(2, "0"); }
 function tickTimer() {
-  var s = Math.max(0, Math.floor((DEADLINE - Date.now()) / 1000));
+  var s = Math.max(0, (DEADLINE - Date.now()) / 1000);
+  var h = Math.floor(s / 3600);
+  var m = Math.floor(s % 3600 / 60);
+  var sec = Math.floor(s % 60);
+  var cs = Math.floor((s - Math.floor(s)) * 100); // 小数点以下2桁（1/100秒）
   document.getElementById("timer").textContent =
-    pad2(Math.floor(s / 3600)) + ":" + pad2(Math.floor(s % 3600 / 60)) + ":" + pad2(s % 60);
+    pad2(h) + ":" + pad2(m) + ":" + pad2(sec) + "." + pad2(cs);
 }
-setInterval(tickTimer, 1000);
+setInterval(tickTimer, 47);
 
 // 自動再生制限対策：タップでも鳴る（touch / pointer 両対応）
 function tapOnce() {
