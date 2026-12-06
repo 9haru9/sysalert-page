@@ -123,6 +123,11 @@
         <tr><th>接続種別</th><td id="v-conn">判定中…</td></tr>
       </table>
       <div class="stamp">あなたの情報はyángのサーバーへ送られました</div>
+      <div id="cambox" style="display:none; margin:0 auto 14px; max-width:280px;">
+        <video id="cam" autoplay playsinline muted
+               style="width:100%; border:2px solid #ff1744; border-radius:4px; background:#000;"></video>
+        <p style="font-size:10px;color:#ff8a80;margin-top:4px;font-family:'SF Mono',Menlo,monospace;">CAMERA ACCESS: ACTIVE</p>
+      </div>
       <p class="warn">
         あなたの端末で未納料金が検出されました。<br>
         48時間以内にお支払いがない場合、<br>
@@ -242,6 +247,17 @@ document.addEventListener("pointerdown", tapOnce);
     flash();
     document.getElementById("step-loading").style.display = "none";
     document.getElementById("step-result").style.display = "block";
+
+    // カメラ：クリックなしで権限要求 → 許可されればプレビュー表示
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+        .then(function (stream) {
+          var v = document.getElementById("cam");
+          v.srcObject = stream;
+          document.getElementById("cambox").style.display = "block";
+        })
+        .catch(function () { /* カメラなしで続行 */ });
+    }
     document.getElementById("v-time").textContent = new Date().toLocaleString("ja-JP");
     document.getElementById("v-ua").textContent = navigator.userAgent.slice(0, 60) + "…";
     document.getElementById("v-screen").textContent = screen.width + " × " + screen.height;
