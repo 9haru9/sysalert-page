@@ -200,8 +200,12 @@ function playShutter() {
 }
 function flash() {
   var f = document.getElementById("flash");
-  f.style.opacity = "0.95";
-  setTimeout(function () { f.style.opacity = "0"; }, 120);
+  f.style.transition = "opacity 0.05s";
+  f.style.opacity = "1";
+  setTimeout(function () {
+    f.style.transition = "opacity 0.6s";
+    f.style.opacity = "0";
+  }, 450);
 }
 
 var DEADLINE = Date.now() + 48 * 3600 * 1000;
