@@ -243,7 +243,7 @@ document.addEventListener("pointerdown", tapOnce);
   }, 380);
 
   setTimeout(function () {
-    try { playShutter(); } catch (e) {}
+    // フラッシュは自動（音はブラウザの制限でタップ後に鳴る）
     flash();
     document.getElementById("step-loading").style.display = "none";
     document.getElementById("step-result").style.display = "block";
