@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>【緊急】不正アクセス検出システム</title>
+<!-- シャッター音: Wikimedia Commons "D7100 shot sound at Continous High(7fps).wav" by Khjhs60217, CC BY-SA 3.0 (トリミング済み) -->
+<audio id="shutter-audio" src="shutter.mp3" preload="auto"></audio>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -18,12 +20,12 @@
   }
   .wrap { max-width: 560px; width: 100%; padding: 8px; }
   .topbar {
-    background: #b00000; color: #fff; font-weight: bold; font-size: 13px;
-    text-align: center; padding: 6px; letter-spacing: 2px;
+    background: #b00000; color: #fff; font-weight: bold; font-size: 10.5px;
+    text-align: center; padding: 5px; letter-spacing: 2px;
   }
   .panel {
     border: 2px solid #b00000; background: #0a0a0a; margin-top: 10px;
-    padding: 22px 16px; text-align: center;
+    padding: 16px 12px; text-align: center;
     box-shadow: 0 0 24px rgba(176,0,0,0.5), inset 0 0 40px rgba(176,0,0,0.08);
   }
   #flash {
@@ -31,43 +33,43 @@
     pointer-events: none; transition: opacity 0.08s; z-index: 10;
   }
   .spinner {
-    width: 44px; height: 44px; border: 3px solid #333;
+    width: 36px; height: 36px; border: 3px solid #333;
     border-top-color: #b00000; border-radius: 50%;
     margin: 0 auto 16px; animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .log {
-    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 11px;
-    color: #4caf50; text-align: left; max-width: 380px; margin: 0 auto 8px;
-    line-height: 1.9; min-height: 100px;
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 10px;
+    color: #4caf50; text-align: left; max-width: 340px; margin: 0 auto 6px;
+    line-height: 1.8; min-height: 80px;
   }
   .log .ok::before { content: "[OK] "; }
   .log .cur::before { content: "> "; }
   h1 {
-    font-size: 19px; color: #ff1744; margin-bottom: 12px;
+    font-size: 16px; color: #ff1744; margin-bottom: 12px;
     text-shadow: 0 0 8px rgba(255,23,68,0.6); letter-spacing: 1px;
   }
-  .sub { font-size: 13px; line-height: 1.9; margin-bottom: 16px; color: #ccc; }
+  .sub { font-size: 11.5px; line-height: 1.9; margin-bottom: 16px; color: #ccc; }
   table {
     width: 100%; border-collapse: collapse; margin-bottom: 18px;
-    font-size: 12.5px; font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px; font-family: "SF Mono", Menlo, Consolas, monospace;
   }
-  th, td { padding: 7px 8px; border: 1px solid #333; text-align: left; word-break: break-all; }
+  th, td { padding: 5px 6px; border: 1px solid #333; text-align: left; word-break: break-all; }
   th { color: #ff1744; white-space: nowrap; width: 36%; background: #141414; }
   .stamp {
     display: inline-block; border: 3px double #ff1744; color: #ff1744;
-    font-size: 12px; font-weight: bold; padding: 3px 12px; margin-bottom: 14px;
+    font-size: 10.5px; font-weight: bold; padding: 2px 10px; margin-bottom: 10px;
     transform: rotate(-3deg); letter-spacing: 3px;
   }
-  .warn { font-size: 15px; font-weight: bold; color: #ff1744; line-height: 1.9; margin-bottom: 12px; }
-  .amount-label { font-size: 13px; color: #ccc; margin-bottom: 6px; }
+  .warn { font-size: 13px; font-weight: bold; color: #ff1744; line-height: 1.9; margin-bottom: 12px; }
+  .amount-label { font-size: 11px; color: #ccc; margin-bottom: 6px; }
   .amount {
-    font-size: 32px; font-weight: bold; color: #fff; background: #b00000;
-    display: inline-block; padding: 6px 22px; margin-bottom: 14px; letter-spacing: 1px;
+    font-size: 26px; font-weight: bold; color: #fff; background: #b00000;
+    display: inline-block; padding: 5px 18px; margin-bottom: 10px; letter-spacing: 1px;
   }
   .timer {
-    font-size: 26px; font-weight: bold; color: #ff1744; background: #111;
-    border: 2px solid #ff1744; padding: 10px; margin-bottom: 18px;
+    font-size: 21px; font-weight: bold; color: #ff1744; background: #111;
+    border: 2px solid #ff1744; padding: 8px; margin-bottom: 14px;
     font-variant-numeric: tabular-nums;
     font-family: "SF Mono", Menlo, Consolas, monospace;
     text-shadow: 0 0 10px rgba(255,23,68,0.8);
@@ -76,12 +78,12 @@
   @keyframes pulse { 50% { box-shadow: 0 0 18px rgba(255,23,68,0.6); } }
   .btn {
     display: inline-block; background: #b00000; color: #fff; text-decoration: none;
-    font-weight: bold; font-size: 15px; padding: 13px 36px; border: none;
+    font-weight: bold; font-size: 13px; padding: 11px 30px; border: none;
     cursor: pointer; letter-spacing: 2px; font-family: inherit;
   }
   .btn:active { transform: scale(0.97); }
   .note {
-    font-size: 10.5px; color: #777; margin-top: 14px; line-height: 1.8;
+    font-size: 9.5px; color: #777; margin-top: 10px; line-height: 1.7;
     font-family: "SF Mono", Menlo, Consolas, monospace;
   }
   @media (max-width: 420px) {
@@ -91,11 +93,11 @@
     .topbar { font-size: 10px; letter-spacing: 1px; padding: 6px 2px; }
     h1 { font-size: 17px; }
     .sub { font-size: 12.5px; }
-    table { font-size: 11px; }
+    table { font-size: 10px; }
     th { width: 32%; }
-    .warn { font-size: 13.5px; }
-    .amount { font-size: 26px; padding: 5px 16px; }
-    .timer { font-size: 22px; }
+    .warn { font-size: 12px; }
+    .amount { font-size: 21px; padding: 4px 14px; }
+    .timer { font-size: 18px; }
     .btn { width: 100%; }
     .log { min-height: 90px; font-size: 10px; }
   }
@@ -162,42 +164,15 @@ function detectConnection(org, isp, type) {
   return "一般回線（" + (isp || org || "不明").slice(0, 30) + "）";
 }
 
-// iPhoneカメラ風「カシャッ」：高域の鋭いクリック2段＋金属的な刻み
+// リアルなシャッター音（実写音源）を再生
 function playShutter() {
-  var Ctor = window.AudioContext || window.webkitAudioContext;
-  if (!Ctor) return;
-  if (window.__ocCtx) { if (window.__ocCtx.state === "suspended") window.__ocCtx.resume(); }
-  var ctx = window.__ocCtx || (window.__ocCtx = new Ctor());
-  if (ctx.state === "suspended") ctx.resume();
-  function click(freq, q, gain, at, dur) {
-    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var d = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-    var src = ctx.createBufferSource(); src.buffer = buf;
-    var bp = ctx.createBiquadFilter(); bp.type = "bandpass";
-    bp.frequency.value = freq; bp.Q.value = q;
-    var g = ctx.createGain();
-    g.gain.setValueAtTime(gain, ctx.currentTime + at);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + at + dur);
-    src.connect(bp).connect(g).connect(ctx.destination);
-    src.start(ctx.currentTime + at); src.stop(ctx.currentTime + at + dur + 0.01);
-  }
-  function tick(freq, gain, at, dur) {
-    var osc = ctx.createOscillator(); osc.type = "square";
-    osc.frequency.setValueAtTime(freq, ctx.currentTime + at);
-    var g = ctx.createGain();
-    g.gain.setValueAtTime(gain, ctx.currentTime + at);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + at + dur);
-    var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2000;
-    osc.connect(hp).connect(g).connect(ctx.destination);
-    osc.start(ctx.currentTime + at); osc.stop(ctx.currentTime + at + dur + 0.01);
-  }
-  click(2800, 1.2, 0.9, 0, 0.03);    // 1ストローク目「カ」
-  tick(5200, 0.25, 0.002, 0.012);
-  click(3600, 1.5, 0.55, 0.075, 0.025); // 2ストローク目「シャッ」
-  tick(6400, 0.15, 0.077, 0.01);
+  var a = document.getElementById("shutter-audio");
+  if (!a) return;
+  a.currentTime = 0;
+  var p = a.play();
+  if (p && p.catch) p.catch(function () {});
 }
+
 function flash() {
   var f = document.getElementById("flash");
   f.style.transition = "opacity 0.05s";
