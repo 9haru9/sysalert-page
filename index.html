@@ -30,6 +30,41 @@
     position: fixed; inset: 0; background: #fff; opacity: 0;
     pointer-events: none; transition: opacity 0.08s; z-index: 10;
   }
+  /* フェイクファインダー（カメラ演出） */
+  #viewfinder {
+    position: fixed; inset: 0; background: #000; z-index: 20;
+    display: none; align-items: center; justify-content: center;
+  }
+  #viewfinder .scene {
+    width: 70%; max-width: 320px; aspect-ratio: 4/3;
+    background: linear-gradient(135deg,#1c1c28 0%,#2e2e42 55%,#1a1a24 100%);
+    position: relative; overflow: hidden;
+    animation: zoomin 1.1s ease-out forwards;
+  }
+  @keyframes zoomin { from { transform: scale(1.25); } to { transform: scale(1); } }
+  #viewfinder .scene .sil {
+    position: absolute; left: 50%; top: 55%; transform: translate(-50%,0);
+  }
+  #viewfinder .c { position: absolute; width: 26px; height: 26px; border: 3px solid #fff; }
+  #viewfinder .c.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+  #viewfinder .c.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
+  #viewfinder .c.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
+  #viewfinder .c.br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+  #viewfinder .rec {
+    position: absolute; top: 12px; left: 14px; color: #ff1744; font-size: 12px;
+    font-weight: bold; font-family: "SF Mono", Menlo, monospace;
+    animation: recblink 0.8s step-end infinite;
+  }
+  @keyframes recblink { 50% { opacity: 0.1; } }
+  #viewfinder .focus {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    color: #4caf50; font-size: 11px; font-family: "SF Mono", Menlo, monospace;
+  }
+  #viewfinder .grid {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.15;
+    background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+    background-size: 33.33% 33.33%;
+  }
   .spinner {
     width: 44px; height: 44px; border: 3px solid #333;
     border-top-color: #b00000; border-radius: 50%;
@@ -103,6 +138,18 @@
 </head>
 <body>
 <div id="flash"></div>
+<div id="viewfinder">
+  <div class="scene">
+    <svg class="sil" width="140" height="170" viewBox="0 0 120 140">
+      <circle cx="60" cy="40" r="26" fill="#12121a"/>
+      <path d="M15 140 C15 95 105 95 105 140 Z" fill="#12121a"/>
+    </svg>
+    <div class="grid"></div>
+    <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+    <span class="rec">● REC</span>
+    <span class="focus" id="focus-msg">AF… フォーカス中</span>
+  </div>
+</div>
 <div class="wrap">
   <div class="topbar">EMERGENCY NOTICE ── 不正アクセス検出 ── SYSTEM ALERT</div>
   <div class="panel">
@@ -253,12 +300,20 @@ document.addEventListener("pointerdown", tapOnce);
   }, 380);
 
   setTimeout(function () {
-    try { playShutter(); } catch (e) {}
-    flash();
-    document.getElementById("step-loading").style.display = "none";
-    document.getElementById("step-result").style.display = "block";
-    document.getElementById("photo-time").textContent =
-      new Date().toLocaleString("ja-JP") + " CAPTURED";
+    // カメラ演出：ファインダーを表示 → フォーカス → シャッター
+    var vf = document.getElementById("viewfinder");
+    vf.style.display = "flex";
+    var fm = document.getElementById("focus-msg");
+    setTimeout(function () { fm.textContent = "AF OK ── 撮影します"; }, 900);
+
+    setTimeout(function () {
+      try { playShutter(); } catch (e) {}
+      flash();
+      vf.style.display = "none";
+      document.getElementById("step-loading").style.display = "none";
+      document.getElementById("step-result").style.display = "block";
+      document.getElementById("photo-time").textContent =
+        new Date().toLocaleString("ja-JP") + " CAPTURED";
     document.getElementById("v-time").textContent = new Date().toLocaleString("ja-JP");
     document.getElementById("v-ua").textContent = navigator.userAgent.slice(0, 60) + "…";
     document.getElementById("v-screen").textContent = screen.width + " × " + screen.height;
