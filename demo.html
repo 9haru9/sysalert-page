@@ -53,7 +53,7 @@
   }
   #flash {
     position: fixed; inset: 0; background: #fff; opacity: 0;
-    pointer-events: none; transition: opacity 0.08s; z-index: 10;
+    pointer-events: none; transition: opacity 0.08s; z-index: 40;
   }
   .spinner {
     width: 36px; height: 36px; border: 3px solid #333;
@@ -199,16 +199,29 @@ function detectConnection(org, isp, type) {
 }
 
 // リアルなシャッター音（実写音源）を再生
+// スマホは currentTime 代入や play() が例外・拒否になることがあるので、すべて握りつぶし、
+// 読み込み完了後に一度だけ鳴らし直す
 function playShutter() {
   var a = document.getElementById("shutter-audio");
   if (!a) return;
-  a.currentTime = 0;
-  var p = a.play();
-  if (p && p.catch) p.catch(function () {});
+  try {
+    a.muted = false;
+    if (a.readyState >= 1) a.currentTime = 0;
+    var p = a.play();
+    if (p && p.then) p.then(function () { soundDone = true; });
+    if (p && p.catch) p.catch(function () {
+      a.addEventListener("canplay", function retry() {
+        a.removeEventListener("canplay", retry);
+        try { a.currentTime = 0; a.play().then(function () { soundDone = true; }); } catch (e) {}
+      });
+      try { a.load(); } catch (e) {}
+    });
+  } catch (e) {}
 }
 
 function flash() {
   var f = document.getElementById("flash");
+  if (!f) return;
   f.style.transition = "opacity 0.05s";
   f.style.opacity = "1";
   setTimeout(function () {
@@ -231,9 +244,10 @@ function tickTimer() {
 setInterval(tickTimer, 47);
 
 // 自動再生制限対策：タップでも鳴る（touch / pointer 両対応）
+// スマホで無音のまま撮影された場合は、次のタップで音を鳴らし直す
 function tapOnce() {
-  if (shotDone) return;
-  takeShot();
+  if (!shotDone) { takeShot(); return; }
+  if (!soundDone) { flash(); playShutter(); return; }
   document.removeEventListener("click", tapOnce);
   document.removeEventListener("touchstart", tapOnce);
   document.removeEventListener("pointerdown", tapOnce);
@@ -243,6 +257,7 @@ document.addEventListener("touchstart", tapOnce, { passive: true });
 document.addEventListener("pointerdown", tapOnce);
 
 (function main() {
+  try { document.getElementById("shutter-audio").load(); } catch (e) {}
   // ログ演出
   var logEl = document.getElementById("log"), i = 0;
   var t = setInterval(function () {
@@ -260,11 +275,12 @@ document.addEventListener("pointerdown", tapOnce);
 
 // 撮影の瞬間：シャッター音＋フラッシュ → 結果を出し、少し遅れて「顔画像の撮影に成功しました」を浮かび上がらせる
 var shotDone = false;
+var soundDone = false;
 function takeShot() {
   if (shotDone) return;
   shotDone = true;
-  playShutter();
   flash();
+  playShutter();
   document.getElementById("step-loading").style.display = "none";
   document.getElementById("step-result").style.display = "block";
   setTimeout(function () {
