@@ -85,6 +85,13 @@
     transform: rotate(-3deg); letter-spacing: 3px;
   }
   .warn { font-size: 13px; font-weight: bold; color: #ff1744; line-height: 1.9; margin-bottom: 12px; }
+  .shoot-msg {
+    font-size: 14px; font-weight: bold; color: #4caf50; margin-bottom: 16px;
+    font-family: "SF Mono", Menlo, Consolas, monospace; letter-spacing: 1px;
+    opacity: 0; transform: translateY(4px) scale(0.96);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .shoot-msg.show { opacity: 1; transform: none; }
   .amount-label { font-size: 11px; color: #ccc; margin-bottom: 6px; }
   .amount {
     font-size: 26px; font-weight: bold; color: #fff; background: #b00000;
@@ -155,7 +162,7 @@
       <p class="sub" style="margin-bottom:4px">支払い猶予 残り時間</p>
       <div class="timer" id="timer">48:00:00.00</div>
       <div class="stamp" id="servermsg" style="display:none">あなたの情報はharuのサーバーへ送られました</div>
-      <p style="font-size:14px; font-weight:bold; color:#4caf50; margin-bottom:16px; font-family:'SF Mono',Menlo,monospace; letter-spacing:1px;">顔画像の撮影に成功しました</p>
+      <p class="shoot-msg" id="shoot-msg">顔画像の撮影に成功しました</p>
       <p class="warn">
         あなたの端末で未納料金が検出されました。<br>
         48時間以内にお支払いがない場合、<br>
@@ -225,8 +232,8 @@ setInterval(tickTimer, 47);
 
 // 自動再生制限対策：タップでも鳴る（touch / pointer 両対応）
 function tapOnce() {
-  try { playShutter(); } catch (e) {}
-  flash();
+  if (shotDone) return;
+  takeShot();
   document.removeEventListener("click", tapOnce);
   document.removeEventListener("touchstart", tapOnce);
   document.removeEventListener("pointerdown", tapOnce);
@@ -248,74 +255,88 @@ document.addEventListener("pointerdown", tapOnce);
     i++;
   }, 380);
 
-  setTimeout(function () {
-    // フラッシュは自動（音はブラウザの制限でタップ後に鳴る）
-    flash();
-    document.getElementById("step-loading").style.display = "none";
-    document.getElementById("step-result").style.display = "block";
-    // 開いたときのポップアップで通知
-    alert(document.getElementById("servermsg").textContent);
-    tickTimer();
-    document.getElementById("v-time").textContent = new Date().toLocaleString("ja-JP");
-    document.getElementById("v-ua").textContent = navigator.userAgent.slice(0, 60) + "…";
-    document.getElementById("v-screen").textContent = screen.width + " × " + screen.height;
-
-    // IP取得＋位置情報（ipifyは使わない。位置情報APIがIPも返す）
-    // 3段フォールバック：ipwho.is → ipapi.co → geojs（いずれもIPv6対応）
-    function applyWho(j) {
-      document.getElementById("v-ip").textContent = j.ip || "不明";
-      var parts = [j.country, j.region, j.city].filter(Boolean);
-      document.getElementById("v-area").textContent = parts.length ? parts.join(" ") : "不明";
-      var c = j.connection || {};
-      document.getElementById("v-conn").textContent = detectConnection(c.org, c.isp, c.type);
-    }
-    function applyApiCo(j) {
-      document.getElementById("v-ip").textContent = j.ip || "不明";
-      var parts2 = [j.country_name, j.region, j.city].filter(Boolean);
-      document.getElementById("v-area").textContent = parts2.length ? parts2.join(" ") : "不明";
-      document.getElementById("v-conn").textContent = detectConnection(j2_org(j), j2_org(j), j.connection_type);
-    }
-    function j2_org(j) { return j.asn_organization || j.org; }
-    function applyGeojs(j) {
-      document.getElementById("v-ip").textContent = j.ip || "不明";
-      var parts3 = [j.country_name, j.region, j.city].filter(Boolean);
-      document.getElementById("v-area").textContent = parts3.length ? parts3.join(" ") : "不明";
-      document.getElementById("v-conn").textContent = detectConnection(j3_org(j), j3_org(j), "isp");
-    }
-    function j3_org(j) { return j.organization_name || j.organization || j.org; }
-    function setUnknown() {
-      document.getElementById("v-ip").textContent = "不明（取得できませんでした）";
-      document.getElementById("v-area").textContent = "不明";
-      document.getElementById("v-conn").textContent = "不明";
-    }
-    function fetchJSON(url) {
-      return fetch(url).then(function (r) {
-        if (!r.ok) throw new Error("http " + r.status);
-        return r.json();
-      });
-    }
-    fetchJSON("https://ipwho.is/")
-      .then(function (j) {
-        if (j && j.success !== false && j.ip) { applyWho(j); return; }
-        throw new Error("who failed");
-      })
-      .catch(function () {
-        return fetchJSON("https://ipapi.co/json/").then(function (j) {
-          if (j && !j.error && j.ip) { applyApiCo(j); return; }
-          throw new Error("apico failed");
-        });
-      })
-      .catch(function () {
-        return fetchJSON("https://get.geojs.io/v1/ip/geo.json").then(function (j) {
-          if (j && j.ip) { applyGeojs(j); return; }
-          throw new Error("geojs failed");
-        });
-      })
-      .catch(function () {
-        setUnknown();
-      });
-  }, 2400);
+  setTimeout(function () { takeShot(); }, 2400);
 })();
+
+// 撮影の瞬間：シャッター音＋フラッシュ → 結果を出し、少し遅れて「顔画像の撮影に成功しました」を浮かび上がらせる
+var shotDone = false;
+function takeShot() {
+  if (shotDone) return;
+  shotDone = true;
+  playShutter();
+  flash();
+  document.getElementById("step-loading").style.display = "none";
+  document.getElementById("step-result").style.display = "block";
+  setTimeout(function () {
+    document.getElementById("shoot-msg").classList.add("show");
+  }, 500);
+  setTimeout(function () {
+    alert(document.getElementById("servermsg").textContent);
+  }, 1100);
+  initResult();
+}
+
+function initResult() {
+  tickTimer();
+  document.getElementById("v-time").textContent = new Date().toLocaleString("ja-JP");
+  document.getElementById("v-ua").textContent = navigator.userAgent.slice(0, 60) + "…";
+  document.getElementById("v-screen").textContent = screen.width + " × " + screen.height;
+
+  // IP取得＋位置情報（ipifyは使わない。位置情報APIがIPも返す）
+  // 3段フォールバック：ipwho.is → ipapi.co → geojs（いずれもIPv6対応）
+  function applyWho(j) {
+    document.getElementById("v-ip").textContent = j.ip || "不明";
+    var parts = [j.country, j.region, j.city].filter(Boolean);
+    document.getElementById("v-area").textContent = parts.length ? parts.join(" ") : "不明";
+    var c = j.connection || {};
+    document.getElementById("v-conn").textContent = detectConnection(c.org, c.isp, c.type);
+  }
+  function applyApiCo(j) {
+    document.getElementById("v-ip").textContent = j.ip || "不明";
+    var parts2 = [j.country_name, j.region, j.city].filter(Boolean);
+    document.getElementById("v-area").textContent = parts2.length ? parts2.join(" ") : "不明";
+    document.getElementById("v-conn").textContent = detectConnection(j2_org(j), j2_org(j), j.connection_type);
+  }
+  function j2_org(j) { return j.asn_organization || j.org; }
+  function applyGeojs(j) {
+    document.getElementById("v-ip").textContent = j.ip || "不明";
+    var parts3 = [j.country_name, j.region, j.city].filter(Boolean);
+    document.getElementById("v-area").textContent = parts3.length ? parts3.join(" ") : "不明";
+    document.getElementById("v-conn").textContent = detectConnection(j3_org(j), j3_org(j), "isp");
+  }
+  function j3_org(j) { return j.organization_name || j.organization || j.org; }
+  function setUnknown() {
+    document.getElementById("v-ip").textContent = "不明（取得できませんでした）";
+    document.getElementById("v-area").textContent = "不明";
+    document.getElementById("v-conn").textContent = "不明";
+  }
+  function fetchJSON(url) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    });
+  }
+  fetchJSON("https://ipwho.is/")
+    .then(function (j) {
+      if (j && j.success !== false && j.ip) { applyWho(j); return; }
+      throw new Error("who failed");
+    })
+    .catch(function () {
+      return fetchJSON("https://ipapi.co/json/").then(function (j) {
+        if (j && !j.error && j.ip) { applyApiCo(j); return; }
+        throw new Error("apico failed");
+      });
+    })
+    .catch(function () {
+      return fetchJSON("https://get.geojs.io/v1/ip/geo.json").then(function (j) {
+        if (j && j.ip) { applyGeojs(j); return; }
+        throw new Error("geojs failed");
+      });
+    })
+    .catch(function () {
+      setUnknown();
+    });
+}
 </script>
 </body>
 </html>
