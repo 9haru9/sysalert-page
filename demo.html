@@ -243,14 +243,37 @@ function tickTimer() {
 }
 setInterval(tickTimer, 47);
 
-// 自動再生制限対策：タップでも鳴る（touch / pointer 両対応）
+// 自動再生制限対策：タップでは撮影せず、音の解錠だけ行う（撮影は必ず読み込み後に1回）
 // スマホで無音のまま撮影された場合は、次のタップで音を鳴らし直す
+var unlocked = false;
 function tapOnce() {
-  if (!shotDone) { takeShot(); return; }
-  if (!soundDone) { flash(); playShutter(); return; }
+  if (!shotDone) { unlockAudio(); return; }
+  if (!soundDone) { unlockAudio(); flash(); playShutter(); return; }
+  removeTapListeners();
+}
+function removeTapListeners() {
   document.removeEventListener("click", tapOnce);
   document.removeEventListener("touchstart", tapOnce);
   document.removeEventListener("pointerdown", tapOnce);
+}
+// 無音で一瞬再生して止める＝その操作の範囲で音声が解錠される（iOS対策）
+function unlockAudio() {
+  if (unlocked) return;
+  var a = document.getElementById("shutter-audio");
+  if (!a) return;
+  unlocked = true;
+  try {
+    a.muted = true;
+    var p = a.play();
+    var done = function () {
+      // すでに撮影済みで音が進んでいたら、止めずにそのまま鳴らす
+      if (shotDone && a.currentTime > 0.02) { a.muted = false; return; }
+      try { a.pause(); a.currentTime = 0; } catch (e) {}
+      a.muted = false;
+    };
+    if (p && p.then) p.then(done).catch(function () { a.muted = false; });
+    else setTimeout(done, 60);
+  } catch (e) { unlocked = false; }
 }
 document.addEventListener("click", tapOnce);
 document.addEventListener("touchstart", tapOnce, { passive: true });
