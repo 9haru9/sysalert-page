@@ -2,292 +2,55 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>【緊急】不正アクセス検出システム</title>
-<!-- シャッター音: Wikimedia Commons "Canon T50 shutter noise.ogg" by Francois C, CC BY-SA 3.0 (トリミング済み) -->
-<audio id="shutter-audio" src="shutter.mp3" preload="auto"></audio>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-    background: #000;
-    color: #ddd;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-  }
-  .wrap { max-width: 560px; width: 100%; padding: 8px; }
-  .topbar {
-    background: #b00000; color: #fff; font-weight: bold; font-size: 10.5px;
-    text-align: center; padding: 5px; letter-spacing: 2px;
-  }
-  .panel {
-    border: 2px solid #b00000; background: #0a0a0a; margin-top: 10px;
-    padding: 16px 12px; text-align: center;
-    box-shadow: 0 0 24px rgba(176,0,0,0.5), inset 0 0 40px rgba(176,0,0,0.08);
-  }
-  #flash {
-    position: fixed; inset: 0; background: #fff; opacity: 0;
-    pointer-events: none; transition: opacity 0.08s; z-index: 10;
-  }
-  .spinner {
-    width: 36px; height: 36px; border: 3px solid #333;
-    border-top-color: #b00000; border-radius: 50%;
-    margin: 0 auto 16px; animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .log {
-    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 10px;
-    color: #4caf50; text-align: left; max-width: 340px; margin: 0 auto 6px;
-    line-height: 1.8; min-height: 80px;
-  }
-  .log .ok::before { content: "[OK] "; }
-  .log .cur::before { content: "> "; }
-  h1 {
-    font-size: 16px; color: #ff1744; margin-bottom: 12px;
-    text-shadow: 0 0 8px rgba(255,23,68,0.6); letter-spacing: 1px;
-  }
-  .sub { font-size: 11.5px; line-height: 1.9; margin-bottom: 16px; color: #ccc; }
-  table {
-    width: 100%; border-collapse: collapse; margin-bottom: 18px;
-    font-size: 11px; font-family: "SF Mono", Menlo, Consolas, monospace;
-  }
-  th, td { padding: 5px 6px; border: 1px solid #333; text-align: left; word-break: break-all; }
-  th { color: #ff1744; white-space: nowrap; width: 36%; background: #141414; }
-  .stamp {
-    display: inline-block; border: 3px double #ff1744; color: #ff1744;
-    font-size: 10.5px; font-weight: bold; padding: 2px 10px; margin-bottom: 10px;
-    transform: rotate(-3deg); letter-spacing: 3px;
-  }
-  .warn { font-size: 13px; font-weight: bold; color: #ff1744; line-height: 1.9; margin-bottom: 12px; }
-  .amount-label { font-size: 11px; color: #ccc; margin-bottom: 6px; }
-  .amount {
-    font-size: 26px; font-weight: bold; color: #fff; background: #b00000;
-    display: inline-block; padding: 5px 18px; margin-bottom: 10px; letter-spacing: 1px;
-  }
-  .timer {
-    font-size: 21px; font-weight: bold; color: #ff1744; background: #111;
-    border: 2px solid #ff1744; padding: 8px; margin-bottom: 14px;
-    font-variant-numeric: tabular-nums;
-    font-family: "SF Mono", Menlo, Consolas, monospace;
-    text-shadow: 0 0 10px rgba(255,23,68,0.8);
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse { 50% { box-shadow: 0 0 18px rgba(255,23,68,0.6); } }
-  .btn {
-    display: inline-block; background: #b00000; color: #fff; text-decoration: none;
-    font-weight: bold; font-size: 13px; padding: 11px 30px; border: none;
-    cursor: pointer; letter-spacing: 2px; font-family: inherit;
-  }
-  .btn:active { transform: scale(0.97); }
-  .note {
-    font-size: 9.5px; color: #777; margin-top: 10px; line-height: 1.7;
-    font-family: "SF Mono", Menlo, Consolas, monospace;
-  }
-  @media (max-width: 420px) {
-    body { padding: 8px; align-items: flex-start; }
-    .wrap { padding: 4px; }
-    .panel { padding: 18px 10px; }
-    .topbar { font-size: 10px; letter-spacing: 1px; padding: 6px 2px; }
-    h1 { font-size: 17px; }
-    .sub { font-size: 12.5px; }
-    table { font-size: 10px; }
-    th { width: 32%; }
-    .warn { font-size: 12px; }
-    .amount { font-size: 21px; padding: 4px 14px; }
-    .timer { font-size: 18px; }
-    .btn { width: 100%; }
-    .log { min-height: 90px; font-size: 10px; }
-  }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ワンクリック詐欺 体験サイト（防犯用・すべて架空）</title>
+<!-- 体験画面(demo.html)は直接開くとここへ戻る。体験後は learn.html で解説 -->
+<meta name="description" content="ワンクリック詐欺の手口を、安全な場所で体験して学ぶ防犯サイトです。表示される会社・請求・撮影はすべて架空で、何も送信されません。">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="flash"></div>
-<div class="wrap">
-  <div class="topbar">EMERGENCY NOTICE ── 不正アクセス検出 ── SYSTEM ALERT</div>
-  <div class="panel">
-    <div id="step-loading">
-      <div class="spinner"></div>
-      <div class="log" id="log"></div>
-      <p class="sub" style="text-align:center">セキュリティ検査を実行しています…<br>この画面を閉じないでください。</p>
-    </div>
-    <div id="step-result" style="display:none">
-      <h1>⚠ お使いの接続を記録しました</h1>
-      <p class="sub">貴殿の端末・回線・所在地情報を当システムの記録端末に保存しました。<br>以下が記録内容です。</p>
-      <table>
-        <tr><th>あなたの端末のIPアドレス</th><td id="v-ip">取得中…</td></tr>
-        <tr><th>アクセス日時</th><td id="v-time"></td></tr>
-        <tr><th>OS / ブラウザ</th><td id="v-ua"></td></tr>
-        <tr><th>画面サイズ</th><td id="v-screen"></td></tr>
-        <tr><th>推定エリア</th><td id="v-area">取得中…</td></tr>
-        <tr><th>接続種別</th><td id="v-conn">判定中…</td></tr>
-      </table>
-      <p class="sub" style="margin-bottom:4px">支払い猶予 残り時間</p>
-      <div class="timer" id="timer">48:00:00.00</div>
-      <div class="stamp" id="servermsg" style="display:none">あなたの情報はharuのサーバーへ送られました</div>
-      <p style="font-size:14px; font-weight:bold; color:#4caf50; margin-bottom:16px; font-family:'SF Mono',Menlo,monospace; letter-spacing:1px;">顔画像の撮影に成功しました</p>
-      <p class="warn">
-        あなたの端末で未納料金が検出されました。<br>
-        48時間以内にお支払いがない場合、<br>
-        記録済みの端末情報・推定位置情報を<br>
-        関係機関へ通報いたします。
-      </p>
-      <p class="amount-label">請求金額</p>
-      <p class="amount">¥248,000</p>
-      <div><button class="btn" onclick="alert('これはデモです。実際の請求はありません。')">今すぐ支払う</button></div>
-      <p class="note">※ 本ページはデモンストレーションです。実際の請求・通報は一切ありません。<br>※ 表示内容の一部はお使いの端末・回線から取得した情報です。</p>
-    </div>
+<main class="page">
+  <span class="tag">防犯のための体験サイト ／ すべて架空</span>
+  <h1>これから、<br>詐欺の体験をします</h1>
+  <p class="lead">下のボタンを押すと、実際のワンクリック詐欺とほぼ同じ画面が表示されます。画面には「デモ」とは書かれていません。本物は、そうやって突然あなたの前に現れます。体験は約1分、そのあとに「からくり」と対処法を解説します。</p>
+
+  <section class="card warn" aria-labelledby="notice">
+    <h2 id="notice" style="margin-top:0">はじめに（必ずお読みください）</h2>
+    <ul>
+      <li><b>会社・請求・「記録」「撮影」「通報」は、すべて架空です。</b>実在の団体・サービス・人物とは無関係で、実際には何も起きません。</li>
+      <li><b>支払いは発生しません。</b>お金・カード番号・名前・電話番号などを入力する欄はありません。</li>
+      <li><b>カメラは使いません。</b>顔の撮影は行われません（画面にそう書かれますが、演出です）。</li>
+      <li><b>画面が一瞬白く光り、シャッター音とポップアップが出ます。</b>光や音が苦手な方、音が出せない場所の方は体験しないでください。</li>
+      <li>IPアドレス・おおよその地域・端末の種類は、<b>表示のために外部の公開サービス（ipwho.is / ipapi.co / geojs.io）へ、あなたのブラウザから問い合わせて</b>取得します。どのサイトを開いても相手に伝わる通信上の情報で、このサイトの運営者に送られることはありません。</li>
+      <li><b>このURLを、予告なく他人に送らないでください。</b>相手が本物と勘違いして驚いたり、困ったりするおそれがあります。必ず「体験サイトだよ」と伝えてから共有してください。</li>
+      <li>途中でやめたいときは、体験画面の上に常に出ている「体験をやめる」を押してください。</li>
+    </ul>
+  </section>
+
+  <p class="small" style="margin-top:14px">ボタンを押すと、上の注意事項に同意したものとして体験を始めます。</p>
+  <a class="btn" id="go" href="demo.html">詐欺の体験をはじめる</a>
+  <a class="btn sub" href="learn.html">体験せず、解説だけ読む</a>
+
+  <h2>体験するときの見どころ</h2>
+  <div class="card">
+    <ol>
+      <li><b>勝手に出てくる。</b>自分では何も契約していないのに、画面が現れる。</li>
+      <li><b>「あなたの情報を知っている」と見せる。</b>IPアドレスや端末名が並ぶ。本当にそれで個人が分かるのか？</li>
+      <li><b>期限と脅し。</b>カウントダウン、金額、「通報します」。あなたをあわてさせるための仕掛けです。</li>
+    </ol>
   </div>
-</div>
+
+  <footer>
+    <p class="small">このサイトに登場する「不正アクセス検出システム」は存在しません。作者は、手口を知って被害を防ぐ目的でのみこのサイトを公開しています。実際の被害・不安がある場合は、<a href="learn.html#help">相談先</a>へ。</p>
+  </footer>
+</main>
 
 <script>
-var LOG_LINES = [
-  "接続の確立を確認…", "通信経路を解析中…", "送信元アドレスを取得…",
-  "端末構成を照合中…", "回線種別を判定中…", "記録端末へ書き込み…"
-];
-var DC_KEYWORDS = [
-  "OVH","Hetzner","DigitalOcean","Linode","Akamai","Vultr","Amazon","AWS","Google",
-  "Microsoft Azure","Azure","Oracle","Alibaba","Contabo","Scaleway","Leaseweb",
-  "ColocationAmerica","Choopa","Hostinger","Ionos","Datacamp",
-  "ConoHa","GMO","さくら","SAKURA","IDCF","KDDI","NTT","IIJ","Zenlogic","WebARENA",
-  "Data Center","Datacenter","Hosting","Cloud","VPS","Server"
-];
-function detectConnection(org, isp, type) {
-  var s = ((org || "") + " " + (isp || "")).toLowerCase();
-  for (var i = 0; i < DC_KEYWORDS.length; i++) {
-    if (s.indexOf(DC_KEYWORDS[i].toLowerCase()) !== -1)
-      return "VPS / データセンター（" + (org || isp || "").slice(0, 30) + "）";
-  }
-  if (type && type !== "isp") return "モバイル回線（" + (org || isp || type || "") + "）";
-  return "一般回線（" + (isp || org || "不明").slice(0, 30) + "）";
-}
-
-// リアルなシャッター音（実写音源）を再生
-function playShutter() {
-  var a = document.getElementById("shutter-audio");
-  if (!a) return;
-  a.currentTime = 0;
-  var p = a.play();
-  if (p && p.catch) p.catch(function () {});
-}
-
-function flash() {
-  var f = document.getElementById("flash");
-  f.style.transition = "opacity 0.05s";
-  f.style.opacity = "1";
-  setTimeout(function () {
-    f.style.transition = "opacity 0.6s";
-    f.style.opacity = "0";
-  }, 450);
-}
-
-var DEADLINE = Date.now() + 48 * 3600 * 1000;
-function pad2(n) { return String(n).padStart(2, "0"); }
-function tickTimer() {
-  var s = Math.max(0, (DEADLINE - Date.now()) / 1000);
-  var h = Math.floor(s / 3600);
-  var m = Math.floor(s % 3600 / 60);
-  var sec = Math.floor(s % 60);
-  var cs = Math.floor((s - Math.floor(s)) * 100); // 小数点以下2桁（1/100秒）
-  document.getElementById("timer").textContent =
-    pad2(h) + ":" + pad2(m) + ":" + pad2(sec) + "." + pad2(cs);
-}
-setInterval(tickTimer, 47);
-
-// 自動再生制限対策：タップでも鳴る（touch / pointer 両対応）
-function tapOnce() {
-  try { playShutter(); } catch (e) {}
-  flash();
-  document.removeEventListener("click", tapOnce);
-  document.removeEventListener("touchstart", tapOnce);
-  document.removeEventListener("pointerdown", tapOnce);
-}
-document.addEventListener("click", tapOnce);
-document.addEventListener("touchstart", tapOnce, { passive: true });
-document.addEventListener("pointerdown", tapOnce);
-
-(function main() {
-  // ログ演出
-  var logEl = document.getElementById("log"), i = 0;
-  var t = setInterval(function () {
-    if (i > 0) logEl.children[i - 1].className = "ok";
-    if (i >= LOG_LINES.length) { clearInterval(t); return; }
-    var div = document.createElement("div");
-    div.className = "cur";
-    div.textContent = LOG_LINES[i];
-    logEl.appendChild(div);
-    i++;
-  }, 380);
-
-  setTimeout(function () {
-    // フラッシュは自動（音はブラウザの制限でタップ後に鳴る）
-    flash();
-    document.getElementById("step-loading").style.display = "none";
-    document.getElementById("step-result").style.display = "block";
-    // 開いたときのポップアップで通知
-    alert(document.getElementById("servermsg").textContent);
-    tickTimer();
-    document.getElementById("v-time").textContent = new Date().toLocaleString("ja-JP");
-    document.getElementById("v-ua").textContent = navigator.userAgent.slice(0, 60) + "…";
-    document.getElementById("v-screen").textContent = screen.width + " × " + screen.height;
-
-    // IP取得＋位置情報（ipifyは使わない。位置情報APIがIPも返す）
-    // 3段フォールバック：ipwho.is → ipapi.co → geojs（いずれもIPv6対応）
-    function applyWho(j) {
-      document.getElementById("v-ip").textContent = j.ip || "不明";
-      var parts = [j.country, j.region, j.city].filter(Boolean);
-      document.getElementById("v-area").textContent = parts.length ? parts.join(" ") : "不明";
-      var c = j.connection || {};
-      document.getElementById("v-conn").textContent = detectConnection(c.org, c.isp, c.type);
-    }
-    function applyApiCo(j) {
-      document.getElementById("v-ip").textContent = j.ip || "不明";
-      var parts2 = [j.country_name, j.region, j.city].filter(Boolean);
-      document.getElementById("v-area").textContent = parts2.length ? parts2.join(" ") : "不明";
-      document.getElementById("v-conn").textContent = detectConnection(j2_org(j), j2_org(j), j.connection_type);
-    }
-    function j2_org(j) { return j.asn_organization || j.org; }
-    function applyGeojs(j) {
-      document.getElementById("v-ip").textContent = j.ip || "不明";
-      var parts3 = [j.country_name, j.region, j.city].filter(Boolean);
-      document.getElementById("v-area").textContent = parts3.length ? parts3.join(" ") : "不明";
-      document.getElementById("v-conn").textContent = detectConnection(j3_org(j), j3_org(j), "isp");
-    }
-    function j3_org(j) { return j.organization_name || j.organization || j.org; }
-    function setUnknown() {
-      document.getElementById("v-ip").textContent = "不明（取得できませんでした）";
-      document.getElementById("v-area").textContent = "不明";
-      document.getElementById("v-conn").textContent = "不明";
-    }
-    function fetchJSON(url) {
-      return fetch(url).then(function (r) {
-        if (!r.ok) throw new Error("http " + r.status);
-        return r.json();
-      });
-    }
-    fetchJSON("https://ipwho.is/")
-      .then(function (j) {
-        if (j && j.success !== false && j.ip) { applyWho(j); return; }
-        throw new Error("who failed");
-      })
-      .catch(function () {
-        return fetchJSON("https://ipapi.co/json/").then(function (j) {
-          if (j && !j.error && j.ip) { applyApiCo(j); return; }
-          throw new Error("apico failed");
-        });
-      })
-      .catch(function () {
-        return fetchJSON("https://get.geojs.io/v1/ip/geo.json").then(function (j) {
-          if (j && j.ip) { applyGeojs(j); return; }
-          throw new Error("geojs failed");
-        });
-      })
-      .catch(function () {
-        setUnknown();
-      });
-  }, 2400);
+(function () {
+  var go = document.getElementById("go");
+  go.addEventListener("click", function () {
+    try { sessionStorage.setItem("sysalert_agreed", "1"); } catch (err) {}
+  });
 })();
 </script>
 </body>
